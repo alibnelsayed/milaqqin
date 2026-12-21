@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151614">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مِلقّن">
+  <meta name="description" content="مِلقّن للتصوير وقراءة النص، يعمل من متصفحك من غير رفع التسجيلات.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+  <title>مِلقّن | استوديو التصوير</title>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbol-bank" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="logo" viewBox="0 0 24 24"><path d="M8 3H4v5m12-5h4v5M4 16v5h4m12-5v5h-4M8 9h8m-8 4h8m-8 4h4"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M20 8a8.5 8.5 0 0 0-13.8-2L4 8m0-5v5h5m-5 8a8.5 8.5 0 0 0 13.8 2l2.2-2m0 5v-5h-5"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2M11 4v4M6 10v4m8 2v4"/></symbol>
+    <symbol id="script" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" class="fill"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-14v6h6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <main class="studio" id="studio" aria-label="استوديو مُلقّن">
+    <video id="cameraView" class="camera-view" autoplay muted playsinline aria-hidden="true"></video>
+    <div class="idle-art" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="identity">
+        <span class="brandmark"><svg><use href="#logo"/></svg></span>
+        <div><h1>مِلقّن</h1><p>استوديو التصوير</p></div>
+      </div>
+      <span class="state-pill"><span class="state-dot"></span><span id="cameraState">الكاميرا مغلقة</span></span>
+    </header>
+
+    <section class="prompt-shell" aria-label="نافذة قراءة النص">
+      <div class="prompt-head"><span><i></i> نافذة القراءة</span><span id="position" aria-label="موضع النص" dir="ltr">00%</span></div>
+      <div class="prompt-window" id="promptWindow" tabindex="0" aria-label="اسحب النص أو استخدم الأسهم لتحريك موضع القراءة">
+        <div class="prompt-track" id="promptTrack"><div class="prompt-text" id="promptText" dir="auto"></div></div>
+        <div class="guide" id="guide" aria-hidden="true" hidden></div>
+      </div>
+      <div class="prompt-tools">
+        <button id="playScroll" class="pill-button" type="button"><svg><use href="#play"/></svg><span>تمرير النص</span></button>
+        <button id="resetScroll" class="icon-button" type="button" aria-label="الرجوع إلى أول النص" title="الرجوع إلى أول النص"><svg><use href="#reset"/></svg></button>
+      </div>
+    </section>
+
+    <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="empty-state" id="emptyState">
+      <div class="lens"><svg><use href="#camera"/></svg></div>
+      <p>جاهز للتصوير؟</p>
+      <span>اقرأ النص فقط، أو شغّل الكاميرا للتسجيل</span>
+      <button id="openCamera" type="button" class="primary">تشغيل الكاميرا</button>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div id="countDisplay" class="count-display" role="status" aria-live="polite" hidden></div>
+
+    <footer class="dock" aria-label="أدوات التصوير">
+      <div class="dock-head"><span id="recordState"><b></b><span id="recordLabel">وضع التدريب</span></span><output id="timer" dir="ltr" aria-label="مدة التسجيل">00:00</output></div>
+      <div class="dock-buttons">
+        <button class="dock-tool" id="editScript" type="button"><svg><use href="#script"/></svg><span>النص</span></button>
+        <button class="dock-tool" id="openSettings" type="button"><svg><use href="#tune"/></svg><span>الإعدادات</span></button>
+        <button id="recordButton" type="button" aria-label="ابدأ التسجيل" class="record-button"><span class="record-ring"><i></i></span><span id="recordButtonLabel">تسجيل</span></button>
+        <button class="dock-tool" id="flipCamera" type="button"><svg><use href="#flip"/></svg><span>قلب الكاميرا</span></button>
+        <button class="dock-tool" id="cameraPower" type="button"><svg><use href="#camera"/></svg><span>الكاميرا</span></button>
+      </div>
+      <div id="extraActions" class="extra-actions" hidden>
+        <button id="pauseRecord" class="pill-button" type="button" hidden>إيقاف مؤقت</button>
+        <button id="showSave" class="pill-button" type="button" hidden>آخر تسجيل</button>
+      </div>
+      <p class="local-note"><span></span> التسجيلات لا تُرفع من جهازك</p>
+    </footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="sheet">
+      <div class="sheet-head"><div><p class="eyebrow">تحضير التصوير</p><h2 id="editorTitle">نص التلقين</h2></div><button class="icon-button" data-close type="button" aria-label="إغلاق"><svg><use href="#close"/></svg></button></div>
+      <label for="scriptInput" class="help">الصق نصك هنا بالعربي أو بالإنجليزي.</label>
+      <textarea id="scriptInput" dir="auto" spellcheck="false" maxlength="100000" placeholder="اكتب نصك هنا…"></textarea>
+      <div class="sheet-footer"><p class="help" id="scriptStatus">يُحفظ النص تلقائيًا على هذا الجهاز.</p><button class="primary" data-close type="button">تم</button></div>
+    </div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="sheet-head"><div><p class="eyebrow">ضبط القراءة</p><h2 id="settingsTitle">الإعدادات</h2></div><button class="icon-button" data-close type="button" aria-label="إغلاق"><svg><use href="#close"/></svg></button></div>
+      <div class="sliders">
+        <label><span>سرعة التمرير <output id="speedValue" dir="ltr"></output></span><input id="speed" type="range" min="10" max="180" step="1"></label>
+        <label><span>حجم الخط <output id="sizeValue" dir="ltr"></output></span><input id="size" type="range" min="24" max="76" step="1"></label>
+        <label><span>عتامة الخلفية <output id="opacityValue" dir="ltr"></output></span><input id="opacity" type="range" min="0" max="100" step="1"></label>
+        <label><span>عرض النص <output id="widthValue" dir="ltr"></output></span><input id="width" type="range" min="55" max="100" step="1"></label>
+      </div>
+      <label class="setting-row" for="align"><span>اتجاه ومحاذاة النص</span><select id="align"><option value="auto">تلقائي</option><option value="rtl">يمين (RTL)</option><option value="ltr">يسار (LTR)</option><option value="center">وسط</option></select></label>
+      <label class="setting-row"><span>عكس النص</span><input id="mirror" class="switch" type="checkbox"></label>
+      <label class="setting-row"><span>خط القراءة في المنتصف</span><input id="guideOn" class="switch" type="checkbox"></label>
+      <label class="setting-row"><span>عد تنازلي ٣ ثوانٍ</span><input id="countdown" class="switch" type="checkbox"></label>
+      <div class="sheet-footer"><button class="primary" data-close type="button">تم</button></div>
+    </div>
+  </dialog>
+  <dialog id="saveDialog" aria-labelledby="saveTitle">
+    <div class="sheet">
+      <div class="sheet-head"><div><p class="eyebrow">تم التسجيل</p><h2 id="saveTitle">احفظ الفيديو</h2></div><button class="icon-button" data-close type="button" aria-label="إغلاق"><svg><use href="#close"/></svg></button></div>
+      <video id="recordedView" controls playsinline preload="metadata" aria-label="معاينة التسجيل"></video>
+      <p class="help" id="saveMeta" dir="ltr"></p>
+      <p class="help">على الآيفون، اختر «مشاركة / حفظ» ثم «حفظ الفيديو» لو ظهر. لو مش متاح، نزّل الملف واحفظه من تطبيق «الملفات».</p>
+      <div class="save-actions"><button class="primary" id="shareVideo" type="button" hidden>مشاركة / حفظ</button><a id="downloadVideo" class="pill-button" download>تنزيل الملف</a></div>
+      <p class="help" id="saveHint" role="status">احفظ التسجيل قبل إغلاق الصفحة أو بدء تسجيل جديد.</p>
+    </div>
+  </dialog>
+</body>
+</html>
